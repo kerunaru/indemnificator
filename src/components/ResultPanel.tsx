@@ -5,11 +5,14 @@ import type {
   SeveranceResult,
   TerminationType,
 } from '../lib/severance';
+import type { TaxBreakdown } from '../lib/tax';
 import { formatEUR, formatNumber } from '../lib/format';
 
 interface ResultPanelProps {
   /** The computed result, or null when inputs are incomplete/invalid. */
   result: SeveranceResult | null;
+  /** IRPF treatment of the result, or null when there is no result. */
+  tax: TaxBreakdown | null;
 }
 
 /** A labelled row in the breakdown list. */
@@ -22,7 +25,7 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function ResultPanel({ result }: ResultPanelProps) {
+export function ResultPanel({ result, tax }: ResultPanelProps) {
   const { t } = useI18n();
 
   if (!result) {
@@ -158,6 +161,43 @@ export function ResultPanel({ result }: ResultPanelProps) {
           </p>
         )}
       </div>
+
+      {/* IRPF / tax, only when there is a positive severance to tax. */}
+      {tax && result.amount > 0 && (
+        <div className="rounded-xl border border-ink-200 bg-white p-4">
+          <h3 className="text-sm font-semibold text-ink-900">{t.taxTitle}</h3>
+          <dl className="mt-2 divide-y divide-ink-100">
+            <Row label={t.taxGross} value={formatEUR(tax.gross)} />
+            <Row label={t.taxExempt} value={`− ${formatEUR(tax.exemptAmount)}`} />
+            {tax.irregularReductionApplied && (
+              <Row
+                label={t.taxIrregularReduction}
+                value={`− ${formatEUR(tax.irregularReduction)}`}
+              />
+            )}
+            <Row label={t.taxableBaseLabel} value={formatEUR(tax.taxableBase)} />
+            <Row
+              label={t.taxWithheld}
+              value={
+                `− ${formatEUR(tax.tax)}` +
+                ` (${t.taxEffectiveRate} ${formatNumber(
+                  Math.round(tax.effectiveRate * 10000) / 100,
+                )} %)`
+              }
+            />
+          </dl>
+
+          {/* Net headline */}
+          <div className="mt-3 flex items-baseline justify-between gap-4 rounded-lg bg-brand-50 p-3">
+            <span className="text-sm font-semibold text-brand-800">{t.taxNet}</span>
+            <span className="text-lg font-bold tabular-nums text-brand-800">
+              {formatEUR(tax.net)}
+            </span>
+          </div>
+
+          <p className="mt-3 text-xs leading-relaxed text-ink-500">{t.taxNote}</p>
+        </div>
+      )}
 
       {/* Type-specific note */}
       {note && (

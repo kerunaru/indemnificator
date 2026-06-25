@@ -7,9 +7,11 @@ Spain, under the **Estatuto de los Trabajadores**.
 It is a self-contained single-page app: no backend, no data leaves the browser.
 
 > **Aviso legal / Legal disclaimer.** This tool provides an **informational estimate
-> only and is NOT legal advice**. It calculates **only the indemnización**. It does
-> **NOT** include the *finiquito* (outstanding salary, accrued-but-unused holidays,
-> the prorated part of *pagas extra*). For your specific case, consult a professional.
+> only and is NOT legal advice**. It calculates **only the indemnización** (not the
+> *finiquito* — outstanding salary, accrued-but-unused holidays, the prorated part of
+> *pagas extra*). The **IRPF** (income-tax) figure is a rough estimate; the real
+> withholding depends on your total annual income and autonomous community. For your
+> specific case, consult a professional.
 
 ---
 
@@ -39,6 +41,9 @@ It is a self-contained single-page app: no backend, no data leaves the browser.
 - The estimated indemnización in EUR, formatted `es-ES`.
 - A breakdown: daily salary used, length of service (years/months), days-per-year
   applied, raw vs. capped days, which caps kicked in, and the legal rule used.
+- An **IRPF (income-tax) breakdown**: the exempt part, the 30% irregular-income
+  reduction (when it applies), the taxable base, the estimated IRPF withheld with its
+  effective rate, and the resulting **net severance**.
 - A prominent legal disclaimer.
 
 ## Calculation rules
@@ -63,6 +68,28 @@ Both the **days-per-year rates** and the **accumulated-days caps** above are the
 statutory defaults but can be individually overridden from the form; the engine accepts
 `daysPerYearOverrides` and `dayCapOverrides` and falls back to the legal value for any
 field left blank or invalid.
+
+## Taxation (IRPF)
+
+The IRPF treatment lives in a separate pure module:
+[`src/lib/tax.ts`](src/lib/tax.ts). It is applied to the computed severance:
+
+1. **Exemption (Art. 7.e LIRPF):** statutory severance is exempt up to **€180,000**;
+   only the excess is taxable. The exemption applies to genuine dismissals
+   (*improcedente* / *objetivo*); the end-of-fixed-term indemnización does not qualify,
+   so it is taxable from the first euro (*disciplinario* is €0).
+2. **Irregular-income reduction (Art. 18.2 LIRPF):** when service exceeds **2 years**,
+   the taxable part gets a **30% reduction** on a base capped at €300,000, which tapers
+   between €700,000 and €1,000,000 of taxable income and disappears at €1,000,000.
+3. **Progressive scale:** the resulting taxable base is taxed with the general national
+   IRPF brackets (19% → 47%).
+
+`net = gross − IRPF`. For most real severances (under €180,000) the tax is **€0** and
+the net equals the gross — which is the legally-correct outcome.
+
+> **Approximation.** Real IRPF stacks the taxable severance on top of the rest of the
+> year's income and varies by autonomous community. Here the taxable base is taxed
+> standalone using the general national scale, so the figure is an estimate.
 
 ## Tech stack
 
@@ -118,10 +145,12 @@ image) on host port **8080**.
 ```
 src/
   lib/
-    severance.ts              # pure calculation engine (no UI, no i18n)
-    severance.test.ts         # engine unit tests (with hand-checked cases)
+    severance.ts              # pure severance engine (no UI, no i18n)
+    severance.test.ts         # severance engine unit tests (hand-checked cases)
+    tax.ts                    # pure IRPF engine (exemption, reduction, brackets)
+    tax.test.ts               # IRPF engine unit tests
     format.ts                 # EUR/number formatting + date parsing helpers
-    useSeveranceCalculation.ts# derives validation + result from form state
+    useSeveranceCalculation.ts# derives validation + severance + tax from form state
   i18n/
     translations.ts           # ES/EN string dictionary (typed)
     i18n-context.ts           # context object + useI18n hook
@@ -148,3 +177,8 @@ These were applied so they can be reviewed by someone with labour-law expertise:
   8-day rate, the historical phase-in, or contracts that are exempt (interinidad,
   formativos). This is surfaced as a note in the UI.
 - Only the **indemnización** is computed — never the *finiquito*.
+- **IRPF** is estimated by applying the general national bracket scale to the taxable
+  base in isolation (from €0), rather than stacking it on the rest of the year's income;
+  autonomous-community rate variations are not modelled. The €180,000 exemption is
+  applied to the full computed amount (it does not separately distinguish any portion
+  paid above the strict legal obligation).

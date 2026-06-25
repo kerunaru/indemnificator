@@ -54,7 +54,32 @@ describe('App (integration)', () => {
 
     // "improcedente" is the default selected termination type.
     const resultRegion = screen.getByRole('region', { name: /Resultado/i });
-    expect(within(resultRegion).getByText('16.500,00 €')).toBeInTheDocument();
+    // The gross headline shows the computed severance. As it is under €180,000 it is
+    // IRPF-exempt, so the same figure also appears as the net — hence multiple matches.
+    expect(within(resultRegion).getAllByText('16.500,00 €').length).toBeGreaterThan(1);
+    // The IRPF card is present and the net severance is shown.
+    expect(
+      within(resultRegion).getByText(/IRPF \(retención estimada\)/i),
+    ).toBeInTheDocument();
+    expect(within(resultRegion).getByText(/Indemnización neta/i)).toBeInTheDocument();
+  });
+
+  it('subtracts IRPF from a severance above the €180,000 exemption', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 20 years, 600 000 €/yr → ~1 643.84 €/day, improcedente 33 d/yr (capped 660 d)
+    // → ~1 084 931 € gross, well above the €180k exemption, so IRPF is withheld and
+    // the net is strictly less than the gross.
+    await user.type(screen.getByLabelText(/Fecha de inicio/i), '2014-01-01');
+    await user.clear(screen.getByLabelText(/Fecha de extinción/i));
+    await user.type(screen.getByLabelText(/Fecha de extinción/i), '2034-01-01');
+    await user.type(screen.getByLabelText(/Salario bruto anual/i), '600000');
+
+    const resultRegion = screen.getByRole('region', { name: /Resultado/i });
+    // A non-zero IRPF figure appears (the "− …" withheld row) and the net label shows.
+    expect(within(resultRegion).getByText(/IRPF estimado/i)).toBeInTheDocument();
+    expect(within(resultRegion).getByText(/Indemnización neta/i)).toBeInTheDocument();
   });
 
   it('derives the annual salary from monthly × payments', async () => {

@@ -9,7 +9,9 @@ import {
   type DayCapOverrides,
   type DaysPerYearOverrides,
   type SeveranceResult,
+  type TerminationType,
 } from './severance';
+import { computeIrpf, type TaxBreakdown } from './tax';
 
 export interface CalculationView {
   errors: FieldErrors;
@@ -17,7 +19,21 @@ export interface CalculationView {
   derivedAnnualSalary: number | null;
   /** The computed result, or null when the inputs are incomplete/invalid. */
   result: SeveranceResult | null;
+  /** IRPF treatment of the result, or null when there is no result. */
+  tax: TaxBreakdown | null;
 }
+
+/**
+ * The €180,000 statutory exemption applies to genuine dismissals (improcedente and
+ * objetivo). The end-of-fixed-term indemnización does not qualify, and disciplinario is
+ * €0, so neither claims the exemption.
+ */
+const EXEMPTION_BY_TYPE: Record<TerminationType, boolean> = {
+  improcedente: true,
+  objetivo: true,
+  disciplinario: false,
+  finContrato: false,
+};
 
 /** Parse a raw numeric input string; returns null when blank or invalid. */
 function parsePositiveNumber(raw: string): number | null {
@@ -154,6 +170,15 @@ export function useSeveranceCalculation(
       });
     }
 
-    return { errors, derivedAnnualSalary, result };
+    // IRPF on the computed severance. The exemption regime depends on the dismissal
+    // type; the > 2-year irregular-income reduction uses the fractional service years.
+    const tax: TaxBreakdown | null = result
+      ? computeIrpf(result.amount, {
+          serviceYears: result.service.fractionalYears,
+          exemptionApplies: EXEMPTION_BY_TYPE[result.terminationType],
+        })
+      : null;
+
+    return { errors, derivedAnnualSalary, result, tax };
   }, [state, t]);
 }

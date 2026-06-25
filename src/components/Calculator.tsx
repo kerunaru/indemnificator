@@ -36,7 +36,7 @@ const initialState: FormState = {
 export function Calculator() {
   const { t } = useI18n();
   const [state, setState] = useState<FormState>(initialState);
-  const { errors, derivedAnnualSalary, result } = useSeveranceCalculation(state, t);
+  const { errors, derivedAnnualSalary, result, tax } = useSeveranceCalculation(state, t);
 
   const handleChange = (patch: Partial<FormState>) =>
     setState((prev) => ({ ...prev, ...patch }));
@@ -53,7 +53,7 @@ export function Calculator() {
       </section>
 
       <section aria-label={t.resultTitle} className="lg:sticky lg:top-6 lg:self-start">
-        <ResultPanel result={result} />
+        <ResultPanel result={result} tax={tax} />
       </section>
     </div>
   );

@@ -105,6 +105,17 @@ export interface Translation {
   cap_absolute: string;
   cap_objective: string;
 
+  // Tax (IRPF)
+  taxTitle: string;
+  taxGross: string;
+  taxExempt: string;
+  taxIrregularReduction: string;
+  taxableBaseLabel: string;
+  taxWithheld: string;
+  taxEffectiveRate: string;
+  taxNet: string;
+  taxNote: string;
+
   // Type-specific notes
   noteDisciplinario: string;
   noteFinContrato: string;
@@ -210,6 +221,17 @@ const es: Translation = {
     'Los días anteriores a 2012 ya superan el límite combinado, por lo que esa cifra es el máximo (no se suma el periodo posterior).',
   cap_absolute: 'Se ha aplicado el tope absoluto de {days} días.',
   cap_objective: 'Se ha aplicado el límite de {days} días.',
+
+  taxTitle: 'IRPF (retención estimada)',
+  taxGross: 'Indemnización bruta',
+  taxExempt: 'Exento de IRPF',
+  taxIrregularReduction: 'Reducción 30% (renta irregular)',
+  taxableBaseLabel: 'Base imponible',
+  taxWithheld: 'IRPF estimado',
+  taxEffectiveRate: 'tipo efectivo',
+  taxNet: 'Indemnización neta',
+  taxNote:
+    'Estimación orientativa. La indemnización legal está exenta hasta 180.000 €; solo tributa el exceso. El IRPF real depende de tus ingresos anuales totales y de tu comunidad autónoma — aquí se aplica la escala general estatal a la parte sujeta.',
 
   noteDisciplinario:
     'Un despido disciplinario procedente no genera indemnización. Si posteriormente se declarara improcedente, se aplicaría el cálculo de 33/45 días por año.',
@@ -317,6 +339,17 @@ const en: Translation = {
     'The pre-2012 days already exceed the combined cap, so that figure is the maximum (the post-2012 period is not added).',
   cap_absolute: 'The absolute ceiling of {days} days was applied.',
   cap_objective: 'The {days}-day cap was applied.',
+
+  taxTitle: 'Income tax (estimated IRPF)',
+  taxGross: 'Gross severance',
+  taxExempt: 'IRPF-exempt',
+  taxIrregularReduction: '30% reduction (irregular income)',
+  taxableBaseLabel: 'Taxable base',
+  taxWithheld: 'Estimated IRPF',
+  taxEffectiveRate: 'effective rate',
+  taxNet: 'Net severance',
+  taxNote:
+    'Rough estimate. Statutory severance is exempt up to €180,000; only the excess is taxed. Actual IRPF depends on your total annual income and autonomous community — the general national scale is applied to the taxable part here.',
 
   noteDisciplinario:
     'A justified disciplinary dismissal carries no severance. If it is later ruled unfair, the 33/45 days-per-year calculation would apply instead.',
