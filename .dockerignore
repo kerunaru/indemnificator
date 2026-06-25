@@ -1,0 +1,26 @@
+# Dependencies and build output are produced inside the image.
+node_modules
+dist
+dist-ssr
+
+# Version control & local tooling
+.git
+.gitignore
+.vscode
+.idea
+
+# Logs and OS cruft
+*.log
+.DS_Store
+
+# Test / tooling output
+coverage
+.playwright-mcp
+
+# Docker files don't need to be in the build context
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Docs
+README.md
