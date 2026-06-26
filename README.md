@@ -24,7 +24,8 @@ It is a self-contained single-page app: no backend, no data leaves the browser.
 - Salary: either a **gross annual salary**, or a **gross monthly salary + number of
   payments per year (12 or 14)**, from which the annual figure is derived.
 - Termination type: *Despido improcedente*, *Despido objetivo (procedente)*,
-  *Despido disciplinario (procedente)*, or *Fin de contrato temporal*.
+  *Despido colectivo (ERE)*, *Despido disciplinario (procedente)*, or *Fin de contrato
+  temporal*.
 - **Days per year worked (optional):** the statutory rate for each applicable period
   is shown as a placeholder and applied by default. You can override it — e.g. when a
   collective agreement or court ruling sets a different amount. *Improcedente* exposes
@@ -59,6 +60,7 @@ All logic lives in a pure, unit-tested module: [`src/lib/severance.ts`](src/lib/
 | --- | --- | --- |
 | **Despido improcedente** | 45 days/year for service **before 2012-02-12** + 33 days/year **from 2012-02-12** (dual calc, RDL 3/2012) | Combined total capped at **720 days**. If the pre-2012 portion alone exceeds 720, that figure is the maximum (post-2012 not added), with an absolute ceiling of **1260 days**. |
 | **Despido objetivo (procedente)** | 20 days/year | **360 days** (12 mensualidades) |
+| **Despido colectivo (ERE)** | 20 days/year (statutory minimum; often improved by agreement — override the rate to model it) | **360 days** (12 mensualidades) |
 | **Despido disciplinario (procedente)** | €0 | — (if later ruled improcedente, the 33/45 calc applies) |
 | **Fin de contrato temporal** | 12 days/year | none |
 
@@ -76,8 +78,12 @@ The IRPF treatment lives in a separate pure module:
 
 1. **Exemption (Art. 7.e LIRPF):** statutory severance is exempt up to **€180,000**;
    only the excess is taxable. The exemption applies to genuine dismissals
-   (*improcedente* / *objetivo*); the end-of-fixed-term indemnización does not qualify,
-   so it is taxable from the first euro (*disciplinario* is €0).
+   (*improcedente* / *objetivo* / *colectivo*); the end-of-fixed-term indemnización does
+   not qualify, so it is taxable from the first euro (*disciplinario* is €0). Only the
+   amount the law makes **obligatory** is exempt — the exempt part is bounded by the
+   severance computed with the **statutory** rates/caps, so any amount paid above it
+   (e.g. a rate negotiated in an *ERE* and entered as a days-per-year override) is
+   taxable, even when the total stays under €180,000.
 2. **Irregular-income reduction (Art. 18.2 LIRPF):** when service exceeds **2 years**,
    the taxable part gets a **30% reduction** on a base capped at €300,000, which tapers
    between €700,000 and €1,000,000 of taxable income and disappears at €1,000,000.

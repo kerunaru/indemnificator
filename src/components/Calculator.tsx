@@ -18,6 +18,7 @@ const initialState: FormState = {
     unfairPreReform: '',
     unfairPostReform: '',
     objective: '',
+    collective: '',
     temporaryEnd: '',
   },
   // Blank overrides → the statutory accumulated-days caps are used by default.
@@ -25,6 +26,7 @@ const initialState: FormState = {
     unfairCombined: '',
     unfairAbsolute: '',
     objective: '',
+    collective: '',
   },
 };
 

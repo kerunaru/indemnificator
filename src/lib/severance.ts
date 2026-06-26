@@ -28,6 +28,7 @@ export type AccrualRegime =
   | 'unfairPreReform' // improcedente, service before 2012-02-12 → 45 d/yr
   | 'unfairPostReform' // improcedente, service from 2012-02-12 → 33 d/yr
   | 'objective' // despido objetivo → 20 d/yr
+  | 'collective' // despido colectivo / ERE → 20 d/yr (statutory minimum)
   | 'temporaryEnd'; // fin de contrato temporal → 12 d/yr
 
 /** Statutory days of salary per year, by regime (the legal defaults). */
@@ -35,6 +36,7 @@ export const DAYS_PER_YEAR_DEFAULTS: Readonly<Record<AccrualRegime, number>> = {
   unfairPreReform: 45,
   unfairPostReform: 33,
   objective: 20,
+  collective: 20,
   temporaryEnd: 12,
 };
 
@@ -52,13 +54,15 @@ export type DaysPerYearOverrides = Partial<Record<AccrualRegime, number>>;
 export type DayCap =
   | 'unfairCombined' // improcedente: combined total cap (720 = 24 mensualidades)
   | 'unfairAbsolute' // improcedente: absolute ceiling, pre-reform-only path (1260)
-  | 'objective'; // despido objetivo cap (360 = 12 mensualidades)
+  | 'objective' // despido objetivo cap (360 = 12 mensualidades)
+  | 'collective'; // despido colectivo / ERE cap (360 = 12 mensualidades)
 
 /** Statutory accumulated-days caps, by cap (the legal defaults). */
 export const DAY_CAP_DEFAULTS: Readonly<Record<DayCap, number>> = {
   unfairCombined: 720,
   unfairAbsolute: 1260,
   objective: 360,
+  collective: 360,
 };
 
 /**
@@ -72,6 +76,7 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 export type TerminationType =
   | 'improcedente' // Despido improcedente (unfair dismissal)
   | 'objetivo' // Despido objetivo / procedente (objective grounds)
+  | 'colectivo' // Despido colectivo / ERE (collective dismissal)
   | 'disciplinario' // Despido disciplinario / procedente (justified disciplinary)
   | 'finContrato'; // Fin de contrato temporal (end of fixed-term contract)
 
@@ -81,7 +86,8 @@ export type AppliedCap =
   | 'combined' // improcedente: combined total cap hit
   | 'preReformIsMax' // improcedente: pre-reform accrual alone exceeds the combined cap
   | 'absolute' // improcedente: absolute ceiling hit (pre-reform-only path)
-  | 'objective'; // objetivo cap hit
+  | 'objective' // objetivo cap hit
+  | 'collective'; // colectivo / ERE cap hit
 
 export interface SeveranceInput {
   /** Employment start date (date the contract began). */
@@ -344,6 +350,28 @@ export function calculateSeverance(input: SeveranceInput): SeveranceResult {
         rawDays,
         cappedDays: capped,
         appliedCap: isCapped ? 'objective' : 'none',
+        appliedCapLimit: isCapped ? cap.limit : null,
+        isCustomCap: isCapped ? cap.isCustomCap : false,
+        amount: roundCents(dailySalary * capped),
+      };
+    }
+
+    case 'colectivo': {
+      // Collective dismissal (ERE): the statutory minimum matches a despido objetivo —
+      // 20 days/year, capped at 360 days (12 mensualidades). ERE figures are frequently
+      // improved during the consultation period; the days-per-year and cap overrides let
+      // the user model a negotiated amount above this legal minimum.
+      const { rate, isCustomRate } = resolveRate('collective', daysPerYearOverrides);
+      const cap = resolveCap('collective', dayCapOverrides);
+      const rawDays = rate * years;
+      const capped = Math.min(rawDays, cap.limit);
+      const isCapped = capped < rawDays;
+      return {
+        ...base,
+        segments: [{ regime: 'collective', daysPerYear: rate, isCustomRate, years, days: rawDays }],
+        rawDays,
+        cappedDays: capped,
+        appliedCap: isCapped ? 'collective' : 'none',
         appliedCapLimit: isCapped ? cap.limit : null,
         isCustomCap: isCapped ? cap.isCustomCap : false,
         amount: roundCents(dailySalary * capped),

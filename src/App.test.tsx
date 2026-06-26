@@ -95,6 +95,47 @@ describe('App (integration)', () => {
     expect(screen.getByText('24.000,00 €')).toBeInTheDocument();
   });
 
+  it('computes a collective dismissal (ERE) at the 20 days/year minimum', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 10 years, 36 500 €/yr → 100 €/day, ERE 20 d/yr = 200 days → 20 000,00 €.
+    await user.type(screen.getByLabelText(/Fecha de inicio/i), '2010-01-01');
+    await user.clear(screen.getByLabelText(/Fecha de extinción/i));
+    await user.type(screen.getByLabelText(/Fecha de extinción/i), '2020-01-01');
+    await user.type(screen.getByLabelText(/Salario bruto anual/i), '36500');
+    await user.click(screen.getByRole('radio', { name: /Despido colectivo/i }));
+
+    const resultRegion = screen.getByRole('region', { name: /Resultado/i });
+    // Under €180,000 so IRPF-exempt → the figure appears as both gross and net.
+    expect(within(resultRegion).getAllByText('20.000,00 €').length).toBeGreaterThan(0);
+    // The ERE-specific rule/note text is shown.
+    expect(within(resultRegion).getAllByText(/ERE/).length).toBeGreaterThan(0);
+  });
+
+  it('exempts only the statutory minimum of an ERE and taxes the negotiated excess', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByLabelText(/Fecha de inicio/i), '2010-01-01');
+    await user.clear(screen.getByLabelText(/Fecha de extinción/i));
+    await user.type(screen.getByLabelText(/Fecha de extinción/i), '2020-01-01');
+    await user.type(screen.getByLabelText(/Salario bruto anual/i), '36500');
+    await user.click(screen.getByRole('radio', { name: /Despido colectivo/i }));
+
+    // Negotiate 40 days/year (above the 20-day minimum) and lift the cap so the rate
+    // is not clipped. 40 d/yr × 10 yrs × 100 €/day = 40 000 € gross.
+    await user.type(screen.getByLabelText('Días/año'), '40');
+    await user.type(screen.getByLabelText(/Tope \(días\)/i), '500');
+
+    const resultRegion = screen.getByRole('region', { name: /Resultado/i });
+    // Gross is 40 000 €, but only the 20-day statutory minimum (20 000 €) is exempt,
+    // so IRPF is withheld on the excess and the net is below the gross.
+    expect(within(resultRegion).getAllByText('40.000,00 €').length).toBeGreaterThan(0);
+    expect(within(resultRegion).getByText(/20\.000,00\s*€/)).toBeInTheDocument();
+    expect(within(resultRegion).getByText('37.262,50 €')).toBeInTheDocument(); // net
+  });
+
   it('shows €0 with a note for a justified disciplinary dismissal', async () => {
     const user = userEvent.setup();
     render(<App />);

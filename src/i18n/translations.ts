@@ -41,6 +41,8 @@ export interface Translation {
   typeImprocedenteDesc: string;
   typeObjetivo: string;
   typeObjetivoDesc: string;
+  typeColectivo: string;
+  typeColectivoDesc: string;
   typeDisciplinario: string;
   typeDisciplinarioDesc: string;
   typeFinContrato: string;
@@ -53,6 +55,7 @@ export interface Translation {
   regimeUnfairPreReform: string;
   regimeUnfairPostReform: string;
   regimeObjective: string;
+  regimeCollective: string;
   regimeTemporaryEnd: string;
 
   // Accumulated-days cap overrides
@@ -61,6 +64,7 @@ export interface Translation {
   capUnfairCombined: string;
   capUnfairAbsolute: string;
   capObjective: string;
+  capCollective: string;
 
   // Validation
   errorMissingStart: string;
@@ -77,6 +81,7 @@ export interface Translation {
   ruleUsedLabel: string;
   rule_improcedente: string;
   rule_objetivo: string;
+  rule_colectivo: string;
   rule_disciplinario: string;
   rule_finContrato: string;
 
@@ -90,6 +95,7 @@ export interface Translation {
   segmentPre: string;
   segmentPost: string;
   segmentObjetivo: string;
+  segmentColectivo: string;
   segmentFinContrato: string;
   rawDaysTotal: string;
   cappedDaysTotal: string;
@@ -104,6 +110,7 @@ export interface Translation {
   cap_preReformIsMax: string;
   cap_absolute: string;
   cap_objective: string;
+  cap_collective: string;
 
   // Tax (IRPF)
   taxTitle: string;
@@ -117,6 +124,7 @@ export interface Translation {
   taxNote: string;
 
   // Type-specific notes
+  noteColectivo: string;
   noteDisciplinario: string;
   noteFinContrato: string;
 
@@ -157,6 +165,8 @@ const es: Translation = {
   typeImprocedenteDesc: 'Despido sin causa justificada o no acreditada.',
   typeObjetivo: 'Despido objetivo (procedente)',
   typeObjetivoDesc: 'Causas económicas, técnicas, organizativas o de producción.',
+  typeColectivo: 'Despido colectivo (ERE)',
+  typeColectivoDesc: 'Extinción colectiva por causas económicas, técnicas, organizativas o de producción.',
   typeDisciplinario: 'Despido disciplinario (procedente)',
   typeDisciplinarioDesc: 'Incumplimiento grave y culpable del trabajador.',
   typeFinContrato: 'Fin de contrato temporal',
@@ -169,6 +179,7 @@ const es: Translation = {
   regimeUnfairPreReform: 'Días/año hasta el 11/02/2012',
   regimeUnfairPostReform: 'Días/año desde el 12/02/2012',
   regimeObjective: 'Días/año',
+  regimeCollective: 'Días/año',
   regimeTemporaryEnd: 'Días/año',
 
   dayCapLegend: 'Límite de días acumulados',
@@ -177,6 +188,7 @@ const es: Translation = {
   capUnfairCombined: 'Tope combinado (días)',
   capUnfairAbsolute: 'Tope absoluto (días)',
   capObjective: 'Tope (días)',
+  capCollective: 'Tope (días)',
 
   errorMissingStart: 'Indica la fecha de inicio.',
   errorMissingEnd: 'Indica la fecha de extinción.',
@@ -192,6 +204,8 @@ const es: Translation = {
   rule_improcedente:
     'Despido improcedente: 45 días/año hasta el 11/02/2012 y 33 días/año desde el 12/02/2012.',
   rule_objetivo: 'Despido objetivo: 20 días por año trabajado, con un máximo de 360 días.',
+  rule_colectivo:
+    'Despido colectivo (ERE): 20 días por año trabajado, con un máximo de 360 días (mínimo legal; suele mejorarse por acuerdo).',
   rule_disciplinario: 'Despido disciplinario procedente: sin indemnización.',
   rule_finContrato: 'Fin de contrato temporal: 12 días por año trabajado.',
 
@@ -205,6 +219,7 @@ const es: Translation = {
   segmentPre: 'Periodo hasta el 11/02/2012',
   segmentPost: 'Periodo desde el 12/02/2012',
   segmentObjetivo: 'Indemnización',
+  segmentColectivo: 'Indemnización',
   segmentFinContrato: 'Indemnización',
   rawDaysTotal: 'Días totales (antes de límites)',
   cappedDaysTotal: 'Días aplicados (tras límites)',
@@ -221,6 +236,7 @@ const es: Translation = {
     'Los días anteriores a 2012 ya superan el límite combinado, por lo que esa cifra es el máximo (no se suma el periodo posterior).',
   cap_absolute: 'Se ha aplicado el tope absoluto de {days} días.',
   cap_objective: 'Se ha aplicado el límite de {days} días.',
+  cap_collective: 'Se ha aplicado el límite de {days} días.',
 
   taxTitle: 'IRPF (retención estimada)',
   taxGross: 'Indemnización bruta',
@@ -233,6 +249,8 @@ const es: Translation = {
   taxNote:
     'Estimación orientativa. La indemnización legal está exenta hasta 180.000 €; solo tributa el exceso. El IRPF real depende de tus ingresos anuales totales y de tu comunidad autónoma — aquí se aplica la escala general estatal a la parte sujeta.',
 
+  noteColectivo:
+    'En un ERE, los 20 días/año son el mínimo legal. Es habitual que el importe se mejore en el periodo de consultas; si tu acuerdo fija otra cuantía, indícala en «Días por año trabajado». A efectos de IRPF solo está exenta la parte correspondiente al mínimo legal (20 días/año); el exceso pactado tributa.',
   noteDisciplinario:
     'Un despido disciplinario procedente no genera indemnización. Si posteriormente se declarara improcedente, se aplicaría el cálculo de 33/45 días por año.',
   noteFinContrato:
@@ -275,6 +293,8 @@ const en: Translation = {
   typeImprocedenteDesc: 'Dismissal without justified or proven cause.',
   typeObjetivo: 'Objective dismissal (justified)',
   typeObjetivoDesc: 'Economic, technical, organisational or production grounds.',
+  typeColectivo: 'Collective dismissal (ERE)',
+  typeColectivoDesc: 'Collective termination on economic, technical, organisational or production grounds.',
   typeDisciplinario: 'Disciplinary dismissal (justified)',
   typeDisciplinarioDesc: 'Serious and culpable breach by the employee.',
   typeFinContrato: 'End of fixed-term contract',
@@ -287,6 +307,7 @@ const en: Translation = {
   regimeUnfairPreReform: 'Days/year up to 11 Feb 2012',
   regimeUnfairPostReform: 'Days/year from 12 Feb 2012',
   regimeObjective: 'Days/year',
+  regimeCollective: 'Days/year',
   regimeTemporaryEnd: 'Days/year',
 
   dayCapLegend: 'Accumulated-days limit',
@@ -295,6 +316,7 @@ const en: Translation = {
   capUnfairCombined: 'Combined cap (days)',
   capUnfairAbsolute: 'Absolute ceiling (days)',
   capObjective: 'Cap (days)',
+  capCollective: 'Cap (days)',
 
   errorMissingStart: 'Please enter the start date.',
   errorMissingEnd: 'Please enter the termination date.',
@@ -310,6 +332,8 @@ const en: Translation = {
   rule_improcedente:
     'Unfair dismissal: 45 days/year up to 11 Feb 2012 and 33 days/year from 12 Feb 2012.',
   rule_objetivo: 'Objective dismissal: 20 days per year worked, capped at 360 days.',
+  rule_colectivo:
+    'Collective dismissal (ERE): 20 days per year worked, capped at 360 days (statutory minimum; usually improved by agreement).',
   rule_disciplinario: 'Justified disciplinary dismissal: no severance.',
   rule_finContrato: 'End of fixed-term contract: 12 days per year worked.',
 
@@ -323,6 +347,7 @@ const en: Translation = {
   segmentPre: 'Period up to 11 Feb 2012',
   segmentPost: 'Period from 12 Feb 2012',
   segmentObjetivo: 'Severance',
+  segmentColectivo: 'Severance',
   segmentFinContrato: 'Severance',
   rawDaysTotal: 'Total days (before caps)',
   cappedDaysTotal: 'Days applied (after caps)',
@@ -339,6 +364,7 @@ const en: Translation = {
     'The pre-2012 days already exceed the combined cap, so that figure is the maximum (the post-2012 period is not added).',
   cap_absolute: 'The absolute ceiling of {days} days was applied.',
   cap_objective: 'The {days}-day cap was applied.',
+  cap_collective: 'The {days}-day cap was applied.',
 
   taxTitle: 'Income tax (estimated IRPF)',
   taxGross: 'Gross severance',
@@ -351,6 +377,8 @@ const en: Translation = {
   taxNote:
     'Rough estimate. Statutory severance is exempt up to €180,000; only the excess is taxed. Actual IRPF depends on your total annual income and autonomous community — the general national scale is applied to the taxable part here.',
 
+  noteColectivo:
+    'In an ERE, 20 days/year is the statutory minimum. The amount is often improved during the consultation period; if your agreement sets a different figure, enter it under “Days per year worked”. For IRPF, only the part matching the statutory minimum (20 days/year) is exempt; the negotiated excess is taxed.',
   noteDisciplinario:
     'A justified disciplinary dismissal carries no severance. If it is later ruled unfair, the 33/45 days-per-year calculation would apply instead.',
   noteFinContrato:

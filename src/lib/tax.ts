@@ -6,8 +6,11 @@
  * ----------------------------------------
  * 1. EXEMPTION (Art. 7.e LIRPF, in force since 1 Aug 2014): statutory severance is
  *    exempt from IRPF up to €180,000. Only the excess is taxable. This exemption
- *    applies to genuine dismissals (improcedente / objetivo); the end-of-fixed-term
- *    indemnización does NOT qualify, so it is taxable from the first euro.
+ *    applies to genuine dismissals (improcedente / objetivo / colectivo); the
+ *    end-of-fixed-term indemnización does NOT qualify, so it is taxable from the first
+ *    euro. Crucially, only the amount the law makes OBLIGATORY is exempt — anything paid
+ *    above it (a rate set by agreement / pact, e.g. a negotiated ERE improvement) is
+ *    taxable. That statutory bound is supplied via `exemptionCap`.
  * 2. IRREGULAR-INCOME REDUCTION (Art. 18.2 LIRPF): when the income was generated over
  *    more than two years, the taxable part gets a 30% reduction, applied to a base
  *    capped at €300,000. For severance there is an additional taper: the cap shrinks
@@ -82,6 +85,14 @@ export interface TaxOptions {
   serviceYears: number;
   /** Whether the €180,000 statutory exemption applies (genuine dismissals only). */
   exemptionApplies: boolean;
+  /**
+   * Upper bound on the exempt amount imposed by the legally-obligatory severance
+   * (Art. 7.e LIRPF): only the statutory part is exempt, so any amount paid above it
+   * (e.g. a negotiated/overridden rate, typical of an ERE) is taxable. Defaults to
+   * `Infinity`, i.e. only the €180,000 ceiling applies. Ignored when
+   * `exemptionApplies` is false. Negative / non-finite values are treated as no bound.
+   */
+  exemptionCap?: number;
   /** Override the progressive scale (defaults to `DEFAULT_IRPF_BRACKETS`). */
   brackets?: readonly TaxBracket[];
 }
@@ -129,8 +140,17 @@ export function computeIrpf(gross: number, options: TaxOptions): TaxBreakdown {
 
   const brackets = options.brackets ?? DEFAULT_IRPF_BRACKETS;
 
+  // The statutory bound is the legally-obligatory severance; only that part is exempt.
+  // An absent / invalid value means "no bound beyond the €180,000 ceiling".
+  const statutoryBound =
+    options.exemptionCap !== undefined &&
+    Number.isFinite(options.exemptionCap) &&
+    options.exemptionCap >= 0
+      ? options.exemptionCap
+      : Infinity;
+
   const exemptAmount = options.exemptionApplies
-    ? Math.min(gross, SEVERANCE_EXEMPTION_LIMIT)
+    ? Math.min(gross, statutoryBound, SEVERANCE_EXEMPTION_LIMIT)
     : 0;
   const taxableBeforeReduction = Math.max(0, gross - exemptAmount);
 
