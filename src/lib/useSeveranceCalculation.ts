@@ -24,13 +24,14 @@ export interface CalculationView {
 }
 
 /**
- * The €180,000 statutory exemption applies to genuine dismissals (improcedente and
- * objetivo). The end-of-fixed-term indemnización does not qualify, and disciplinario is
- * €0, so neither claims the exemption.
+ * The €180,000 statutory exemption applies to genuine dismissals (improcedente,
+ * objetivo and colectivo/ERE). The end-of-fixed-term indemnización does not qualify,
+ * and disciplinario is €0, so neither claims the exemption.
  */
 const EXEMPTION_BY_TYPE: Record<TerminationType, boolean> = {
   improcedente: true,
   objetivo: true,
+  colectivo: true,
   disciplinario: false,
   finContrato: false,
 };
@@ -48,10 +49,11 @@ const REGIME_KEYS: AccrualRegime[] = [
   'unfairPreReform',
   'unfairPostReform',
   'objective',
+  'collective',
   'temporaryEnd',
 ];
 
-const CAP_KEYS: DayCap[] = ['unfairCombined', 'unfairAbsolute', 'objective'];
+const CAP_KEYS: DayCap[] = ['unfairCombined', 'unfairAbsolute', 'objective', 'collective'];
 
 /**
  * Build the per-regime days-per-year overrides from their raw string inputs.
@@ -172,12 +174,29 @@ export function useSeveranceCalculation(
 
     // IRPF on the computed severance. The exemption regime depends on the dismissal
     // type; the > 2-year irregular-income reduction uses the fractional service years.
-    const tax: TaxBreakdown | null = result
-      ? computeIrpf(result.amount, {
-          serviceYears: result.service.fractionalYears,
-          exemptionApplies: EXEMPTION_BY_TYPE[result.terminationType],
-        })
-      : null;
+    let tax: TaxBreakdown | null = null;
+    if (result && start && end && derivedAnnualSalary !== null) {
+      const exemptionApplies = EXEMPTION_BY_TYPE[result.terminationType];
+      // Only the legally-obligatory severance is IRPF-exempt (Art. 7.e LIRPF). That
+      // reference is the same calculation run with the STATUTORY rates and caps (no
+      // overrides), so any amount paid above it — e.g. a rate negotiated in an ERE,
+      // entered as a days-per-year override — is taxable. Recomputing with the same
+      // dates/salary but no overrides yields that bound; with no overrides it simply
+      // equals the gross, leaving the exemption unaffected.
+      const exemptionCap = exemptionApplies
+        ? calculateSeverance({
+            startDate: start,
+            endDate: end,
+            grossAnnualSalary: derivedAnnualSalary,
+            terminationType: result.terminationType,
+          }).amount
+        : undefined;
+      tax = computeIrpf(result.amount, {
+        serviceYears: result.service.fractionalYears,
+        exemptionApplies,
+        exemptionCap,
+      });
+    }
 
     return { errors, derivedAnnualSalary, result, tax };
   }, [state, t]);

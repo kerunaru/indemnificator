@@ -39,6 +39,7 @@ export function ResultPanel({ result, tax }: ResultPanelProps) {
   const ruleText: Record<TerminationType, string> = {
     improcedente: t.rule_improcedente,
     objetivo: t.rule_objetivo,
+    colectivo: t.rule_colectivo,
     disciplinario: t.rule_disciplinario,
     finContrato: t.rule_finContrato,
   };
@@ -49,6 +50,7 @@ export function ResultPanel({ result, tax }: ResultPanelProps) {
     preReformIsMax: t.cap_preReformIsMax,
     absolute: t.cap_absolute,
     objective: t.cap_objective,
+    collective: t.cap_collective,
   };
 
   // Interpolate the actual applied limit (which may be a user override) into the
@@ -62,6 +64,7 @@ export function ResultPanel({ result, tax }: ResultPanelProps) {
     unfairPreReform: t.segmentPre,
     unfairPostReform: t.segmentPost,
     objective: t.segmentObjetivo,
+    collective: t.segmentColectivo,
     temporaryEnd: t.segmentFinContrato,
   };
 
@@ -79,7 +82,9 @@ export function ResultPanel({ result, tax }: ResultPanelProps) {
       ? t.noteDisciplinario
       : result.terminationType === 'finContrato'
         ? t.noteFinContrato
-        : null;
+        : result.terminationType === 'colectivo'
+          ? t.noteColectivo
+          : null;
 
   return (
     <div className="space-y-5">

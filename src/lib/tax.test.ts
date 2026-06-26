@@ -64,6 +64,72 @@ describe('computeIrpf — exemption (Art. 7.e)', () => {
   });
 });
 
+describe('computeIrpf — statutory exemption cap (negotiated excess, e.g. ERE)', () => {
+  it('exempts only up to the statutory bound and taxes the excess', () => {
+    // ERE paid 80 000 gross but the legal minimum (20 d/yr) is only 50 000.
+    // Exempt = 50 000; taxable = 30 000. Service 10 yrs → 30% reduction → base 21 000.
+    // IRPF(21 000) = 12 450×19% + (20 200−12 450)×24% + (21 000−20 200)×30%
+    //             = 2 365.5 + 1 860 + 240 = 4 465.5
+    const r = computeIrpf(80_000, {
+      serviceYears: 10,
+      exemptionApplies: true,
+      exemptionCap: 50_000,
+    });
+    expect(r.exemptAmount).toBe(50_000);
+    expect(r.taxableBeforeReduction).toBe(30_000);
+    expect(r.irregularReductionApplied).toBe(true);
+    expect(r.irregularReduction).toBeCloseTo(9_000, 6);
+    expect(r.taxableBase).toBeCloseTo(21_000, 6);
+    expect(r.tax).toBeCloseTo(4_465.5, 6);
+    expect(r.net).toBeCloseTo(75_534.5, 6);
+  });
+
+  it('leaves the gross fully exempt when it does not exceed the statutory bound', () => {
+    // No negotiated excess: gross equals the statutory amount → wholly exempt.
+    const r = computeIrpf(50_000, {
+      serviceYears: 10,
+      exemptionApplies: true,
+      exemptionCap: 50_000,
+    });
+    expect(r.exemptAmount).toBe(50_000);
+    expect(r.taxableBeforeReduction).toBe(0);
+    expect(r.tax).toBe(0);
+    expect(r.net).toBe(50_000);
+  });
+
+  it('still caps the exempt part at €180,000 even with a higher statutory bound', () => {
+    // Statutory bound 250 000 but the €180k ceiling still wins → taxable 70 000.
+    const r = computeIrpf(250_000, {
+      serviceYears: 10,
+      exemptionApplies: true,
+      exemptionCap: 250_000,
+    });
+    expect(r.exemptAmount).toBe(180_000);
+    expect(r.taxableBeforeReduction).toBe(70_000);
+  });
+
+  it('ignores the cap entirely when the exemption does not apply', () => {
+    // exemptionApplies = false → nothing exempt regardless of the cap.
+    const r = computeIrpf(50_000, {
+      serviceYears: 10,
+      exemptionApplies: false,
+      exemptionCap: 50_000,
+    });
+    expect(r.exemptAmount).toBe(0);
+    expect(r.taxableBeforeReduction).toBe(50_000);
+  });
+
+  it('treats a non-finite / negative cap as no bound (only the €180k ceiling applies)', () => {
+    const unbounded = computeIrpf(100_000, {
+      serviceYears: 10,
+      exemptionApplies: true,
+      exemptionCap: -1,
+    });
+    expect(unbounded.exemptAmount).toBe(100_000);
+    expect(unbounded.tax).toBe(0);
+  });
+});
+
 describe('computeIrpf — irregular-income reduction (Art. 18.2)', () => {
   it('does NOT apply the 30% reduction when service is 2 years or less', () => {
     // Gross 200 000, service exactly 2 yrs → no reduction. Taxable base = 20 000.

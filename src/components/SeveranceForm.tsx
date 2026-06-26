@@ -35,6 +35,7 @@ export interface FormState {
 const REGIMES_BY_TYPE: Record<TerminationType, AccrualRegime[]> = {
   improcedente: ['unfairPreReform', 'unfairPostReform'],
   objetivo: ['objective'],
+  colectivo: ['collective'],
   disciplinario: [],
   finContrato: ['temporaryEnd'],
 };
@@ -43,6 +44,7 @@ const REGIMES_BY_TYPE: Record<TerminationType, AccrualRegime[]> = {
 const CAPS_BY_TYPE: Record<TerminationType, DayCap[]> = {
   improcedente: ['unfairCombined', 'unfairAbsolute'],
   objetivo: ['objective'],
+  colectivo: ['collective'],
   disciplinario: [],
   finContrato: [],
 };
@@ -68,6 +70,7 @@ interface SeveranceFormProps {
 const TERMINATION_OPTIONS: TerminationType[] = [
   'improcedente',
   'objetivo',
+  'colectivo',
   'disciplinario',
   'finContrato',
 ];
@@ -90,6 +93,7 @@ export function SeveranceForm({
   const typeLabels: Record<TerminationType, { title: string; desc: string }> = {
     improcedente: { title: t.typeImprocedente, desc: t.typeImprocedenteDesc },
     objetivo: { title: t.typeObjetivo, desc: t.typeObjetivoDesc },
+    colectivo: { title: t.typeColectivo, desc: t.typeColectivoDesc },
     disciplinario: { title: t.typeDisciplinario, desc: t.typeDisciplinarioDesc },
     finContrato: { title: t.typeFinContrato, desc: t.typeFinContratoDesc },
   };
@@ -98,6 +102,7 @@ export function SeveranceForm({
     unfairPreReform: t.regimeUnfairPreReform,
     unfairPostReform: t.regimeUnfairPostReform,
     objective: t.regimeObjective,
+    collective: t.regimeCollective,
     temporaryEnd: t.regimeTemporaryEnd,
   };
 
@@ -105,6 +110,7 @@ export function SeveranceForm({
     unfairCombined: t.capUnfairCombined,
     unfairAbsolute: t.capUnfairAbsolute,
     objective: t.capObjective,
+    collective: t.capCollective,
   };
 
   const activeRegimes = REGIMES_BY_TYPE[state.terminationType];

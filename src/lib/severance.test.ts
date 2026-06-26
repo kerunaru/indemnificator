@@ -218,6 +218,60 @@ describe('objetivo (procedente) — 20 d/yr, cap 360', () => {
   });
 });
 
+describe('despido colectivo (ERE) — 20 d/yr, cap 360', () => {
+  it('applies the objetivo-equivalent 20 days/year with no cap below the limit', () => {
+    // Hand check: 10 years × 20 = 200 days (< 360). Daily 100 € → 20 000 €.
+    const r = calculateSeverance(
+      input({
+        startDate: d(2010, 1, 1),
+        endDate: d(2020, 1, 1),
+        terminationType: 'colectivo',
+      }),
+    );
+    expect(r.segments).toHaveLength(1);
+    expect(r.segments[0].regime).toBe('collective');
+    expect(r.segments[0].daysPerYear).toBe(20);
+    expect(r.rawDays).toBeCloseTo(200, 6);
+    expect(r.cappedDays).toBeCloseTo(200, 6);
+    expect(r.appliedCap).toBe('none');
+    expect(r.amount).toBeCloseTo(20000, 6);
+  });
+
+  it('caps at 360 days (12 mensualidades) for long tenures', () => {
+    // 25 years × 20 = 500 days → capped to 360. Daily 100 € → 36 000 €.
+    const r = calculateSeverance(
+      input({
+        startDate: d(1995, 1, 1),
+        endDate: d(2020, 1, 1),
+        terminationType: 'colectivo',
+      }),
+    );
+    expect(r.rawDays).toBeCloseTo(500, 6);
+    expect(r.cappedDays).toBe(360);
+    expect(r.appliedCap).toBe('collective');
+    expect(r.appliedCapLimit).toBe(360);
+    expect(r.isCustomCap).toBe(false);
+    expect(r.amount).toBeCloseTo(36000, 6);
+  });
+
+  it('honours a negotiated days-per-year improvement above the legal minimum', () => {
+    // ERE agreements commonly improve the 20-day minimum, e.g. to 33 days/year.
+    // 8 years × 33 = 264 days (< 360). Daily 100 € → 26 400 €.
+    const r = calculateSeverance(
+      input({
+        startDate: d(2012, 1, 1),
+        endDate: d(2020, 1, 1),
+        terminationType: 'colectivo',
+        daysPerYearOverrides: { collective: 33 },
+      }),
+    );
+    expect(r.segments[0].daysPerYear).toBe(33);
+    expect(r.segments[0].isCustomRate).toBe(true);
+    expect(r.rawDays).toBeCloseTo(264, 6);
+    expect(r.amount).toBeCloseTo(26400, 6);
+  });
+});
+
 describe('disciplinario (procedente) — €0', () => {
   it('returns zero with no segments and no cap', () => {
     const r = calculateSeverance(
