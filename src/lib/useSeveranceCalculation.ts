@@ -15,8 +15,12 @@ import { computeIrpf, type TaxBreakdown } from './tax';
 
 export interface CalculationView {
   errors: FieldErrors;
-  /** Annual salary derived from the current inputs, or null if not valid. */
+  /** Base annual salary derived from the salary inputs, or null if not valid. */
   derivedAnnualSalary: number | null;
+  /** Average of the entered annual bonuses (0 when none), added to the salary. */
+  bonusAverage: number;
+  /** Annual salary used in the calculation (base + bonus average), or null if not valid. */
+  effectiveAnnualSalary: number | null;
   /** The computed result, or null when the inputs are incomplete/invalid. */
   result: SeveranceResult | null;
   /** IRPF treatment of the result, or null when there is no result. */
@@ -107,6 +111,37 @@ function parseDayCapOverrides(state: FormState): {
 }
 
 /**
+ * Average the entered annual bonuses. Blank rows are ignored (not counted toward the
+ * average); a present row must be a finite, non-negative number, otherwise it is
+ * flagged as an error by its index. The resulting average is added to the annual
+ * salary used in the calculations — an approximation of the "salario regulador"
+ * that folds variable pay into the daily wage.
+ */
+function parseBonusAverage(state: FormState): {
+  average: number;
+  errors: Record<number, true>;
+} {
+  const errors: Record<number, true> = {};
+  const values: number[] = [];
+
+  state.bonuses.forEach((raw, index) => {
+    const trimmed = raw.trim();
+    if (trimmed === '') return; // blank → ignored, not part of the average
+    const value = Number(trimmed.replace(',', '.'));
+    if (!Number.isFinite(value) || value < 0) {
+      errors[index] = true;
+    } else {
+      values.push(value);
+    }
+  });
+
+  const average =
+    values.length > 0 ? values.reduce((sum, v) => sum + v, 0) / values.length : 0;
+
+  return { average, errors };
+}
+
+/**
  * Derive validation errors, the annual salary figure, and the severance result
  * from the current form state. Pure derivation memoised on its inputs — the form
  * stays the single source of truth and the result recomputes as the user types.
@@ -140,6 +175,16 @@ export function useSeveranceCalculation(
       errors.salary = t.errorSalary;
     }
 
+    // Annual bonuses: blank rows are ignored; present-but-invalid entries are blocking.
+    // Their average is added to the base salary to form the figure used in the calc.
+    const { average: bonusAverage, errors: bonusErrors } = parseBonusAverage(state);
+    if (Object.keys(bonusErrors).length > 0) {
+      errors.bonuses = { ...bonusErrors };
+    }
+
+    const effectiveAnnualSalary =
+      derivedAnnualSalary === null ? null : derivedAnnualSalary + bonusAverage;
+
     // Days-per-year overrides: blank fields fall back to the law; invalid entries
     // (negative / non-numeric) are blocking errors.
     const { overrides, errors: dpyErrors } = parseDaysPerYearOverrides(state);
@@ -157,15 +202,16 @@ export function useSeveranceCalculation(
       Boolean(errors.startDate) ||
       Boolean(errors.endDate) ||
       Boolean(errors.salary) ||
+      Boolean(errors.bonuses) ||
       Boolean(errors.daysPerYear) ||
       Boolean(errors.dayCap);
 
     let result: SeveranceResult | null = null;
-    if (!hasBlockingError && start && end && derivedAnnualSalary !== null) {
+    if (!hasBlockingError && start && end && effectiveAnnualSalary !== null) {
       result = calculateSeverance({
         startDate: start,
         endDate: end,
-        grossAnnualSalary: derivedAnnualSalary,
+        grossAnnualSalary: effectiveAnnualSalary,
         terminationType: state.terminationType,
         daysPerYearOverrides: overrides,
         dayCapOverrides: capOverrides,
@@ -175,7 +221,7 @@ export function useSeveranceCalculation(
     // IRPF on the computed severance. The exemption regime depends on the dismissal
     // type; the > 2-year irregular-income reduction uses the fractional service years.
     let tax: TaxBreakdown | null = null;
-    if (result && start && end && derivedAnnualSalary !== null) {
+    if (result && start && end && effectiveAnnualSalary !== null) {
       const exemptionApplies = EXEMPTION_BY_TYPE[result.terminationType];
       // Only the legally-obligatory severance is IRPF-exempt (Art. 7.e LIRPF). That
       // reference is the same calculation run with the STATUTORY rates and caps (no
@@ -187,7 +233,7 @@ export function useSeveranceCalculation(
         ? calculateSeverance({
             startDate: start,
             endDate: end,
-            grossAnnualSalary: derivedAnnualSalary,
+            grossAnnualSalary: effectiveAnnualSalary,
             terminationType: result.terminationType,
           }).amount
         : undefined;
@@ -198,6 +244,6 @@ export function useSeveranceCalculation(
       });
     }
 
-    return { errors, derivedAnnualSalary, result, tax };
+    return { errors, derivedAnnualSalary, bonusAverage, effectiveAnnualSalary, result, tax };
   }, [state, t]);
 }
