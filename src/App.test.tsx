@@ -136,6 +136,34 @@ describe('App (integration)', () => {
     expect(within(resultRegion).getByText('37.262,50 €')).toBeInTheDocument(); // net
   });
 
+  it('adds the average of the entered bonuses to the annual salary', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 5 years of service, base salary 30 000 €. Two bonuses (5 000 € and 8 000 €)
+    // average to 6 500 €, so the effective annual salary is 36 500 € → 100 €/day.
+    // improcedente (33 d/yr) over 5 years = 165 days → 16 500,00 €.
+    await user.type(screen.getByLabelText(/Fecha de inicio/i), '2015-01-01');
+    await user.clear(screen.getByLabelText(/Fecha de extinción/i));
+    await user.type(screen.getByLabelText(/Fecha de extinción/i), '2020-01-01');
+    await user.type(screen.getByLabelText(/Salario bruto anual/i), '30000');
+
+    await user.click(screen.getByRole('button', { name: /Añadir bonus/i }));
+    await user.click(screen.getByRole('button', { name: /Añadir bonus/i }));
+    await user.type(screen.getByLabelText('Bonus 1 (€)'), '5000');
+    await user.type(screen.getByLabelText('Bonus 2 (€)'), '8000');
+
+    // The form surfaces the average and the effective salary used in the calc.
+    // (Spanish CLDR does not group 4-digit figures, hence "6500" but "36.500".)
+    expect(screen.getByText(/Media de bonus/i)).toBeInTheDocument();
+    expect(screen.getByText('6500,00 €')).toBeInTheDocument();
+    expect(screen.getByText('36.500,00 €')).toBeInTheDocument();
+
+    // The severance reflects the salary including the bonus average.
+    const resultRegion = screen.getByRole('region', { name: /Resultado/i });
+    expect(within(resultRegion).getAllByText('16.500,00 €').length).toBeGreaterThan(1);
+  });
+
   it('shows €0 with a note for a justified disciplinary dismissal', async () => {
     const user = userEvent.setup();
     render(<App />);

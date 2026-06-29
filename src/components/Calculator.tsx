@@ -12,6 +12,8 @@ const initialState: FormState = {
   annualSalary: '',
   monthlySalary: '',
   paymentsPerYear: 14,
+  // No bonuses by default; the user adds them on demand.
+  bonuses: [],
   terminationType: 'improcedente',
   // Blank overrides → the statutory days-per-year rates are used by default.
   daysPerYear: {
@@ -38,7 +40,8 @@ const initialState: FormState = {
 export function Calculator() {
   const { t } = useI18n();
   const [state, setState] = useState<FormState>(initialState);
-  const { errors, derivedAnnualSalary, result, tax } = useSeveranceCalculation(state, t);
+  const { errors, derivedAnnualSalary, bonusAverage, effectiveAnnualSalary, result, tax } =
+    useSeveranceCalculation(state, t);
 
   const handleChange = (patch: Partial<FormState>) =>
     setState((prev) => ({ ...prev, ...patch }));
@@ -50,6 +53,8 @@ export function Calculator() {
           state={state}
           errors={errors}
           derivedAnnualSalary={derivedAnnualSalary}
+          bonusAverage={bonusAverage}
+          effectiveAnnualSalary={effectiveAnnualSalary}
           onChange={handleChange}
         />
       </section>

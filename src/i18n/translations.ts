@@ -35,6 +35,15 @@ export interface Translation {
   derivedAnnualLabel: string;
   salaryGrossHint: string;
 
+  // Annual bonuses
+  bonusLegend: string;
+  bonusHint: string;
+  bonusItemLabel: string; // "{n}" replaced with the bonus number
+  bonusAddButton: string;
+  bonusRemoveLabel: string; // aria-label, "{n}" replaced with the bonus number
+  bonusAverageLabel: string;
+  effectiveAnnualLabel: string;
+
   // Termination type
   terminationLegend: string;
   typeImprocedente: string;
@@ -71,6 +80,7 @@ export interface Translation {
   errorMissingEnd: string;
   errorEndBeforeStart: string;
   errorSalary: string;
+  errorBonus: string;
   errorDaysPerYear: string;
   errorDayCap: string;
 
@@ -160,6 +170,15 @@ const es: Translation = {
   salaryGrossHint:
     'Indica siempre el salario BRUTO. Si lo introduces por mes, el anual se calcula como mensual × número de pagas.',
 
+  bonusLegend: 'Bonus anuales (opcional)',
+  bonusHint:
+    'Añade tantos bonus anuales como hayas recibido. Se calculará su media y se sumará al salario anual usado en el cálculo.',
+  bonusItemLabel: 'Bonus {n} (€)',
+  bonusAddButton: 'Añadir bonus',
+  bonusRemoveLabel: 'Eliminar bonus {n}',
+  bonusAverageLabel: 'Media de bonus',
+  effectiveAnnualLabel: 'Salario anual efectivo',
+
   terminationLegend: 'Tipo de extinción',
   typeImprocedente: 'Despido improcedente',
   typeImprocedenteDesc: 'Despido sin causa justificada o no acreditada.',
@@ -194,6 +213,7 @@ const es: Translation = {
   errorMissingEnd: 'Indica la fecha de extinción.',
   errorEndBeforeStart: 'La fecha de extinción no puede ser anterior a la de inicio.',
   errorSalary: 'Introduce un salario válido mayor que cero.',
+  errorBonus: 'Introduce un importe de bonus válido (0 o mayor).',
   errorDaysPerYear: 'Introduce un número de días válido (0 o mayor).',
   errorDayCap: 'Introduce un límite de días válido (0 o mayor).',
 
@@ -288,6 +308,15 @@ const en: Translation = {
   salaryGrossHint:
     'Always enter the GROSS salary. If you enter it per month, the annual figure is monthly × number of payments.',
 
+  bonusLegend: 'Annual bonuses (optional)',
+  bonusHint:
+    'Add as many annual bonuses as you received. Their average is added to the annual salary used in the calculation.',
+  bonusItemLabel: 'Bonus {n} (€)',
+  bonusAddButton: 'Add bonus',
+  bonusRemoveLabel: 'Remove bonus {n}',
+  bonusAverageLabel: 'Average bonus',
+  effectiveAnnualLabel: 'Effective annual salary',
+
   terminationLegend: 'Termination type',
   typeImprocedente: 'Unfair dismissal (improcedente)',
   typeImprocedenteDesc: 'Dismissal without justified or proven cause.',
@@ -322,6 +351,7 @@ const en: Translation = {
   errorMissingEnd: 'Please enter the termination date.',
   errorEndBeforeStart: 'The termination date cannot be before the start date.',
   errorSalary: 'Please enter a valid salary greater than zero.',
+  errorBonus: 'Enter a valid bonus amount (0 or more).',
   errorDaysPerYear: 'Enter a valid number of days (0 or more).',
   errorDayCap: 'Enter a valid day limit (0 or more).',
 

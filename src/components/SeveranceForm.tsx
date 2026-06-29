@@ -24,6 +24,8 @@ export interface FormState {
   annualSalary: string; // raw input
   monthlySalary: string; // raw input
   paymentsPerYear: PaymentsPerYear;
+  /** Annual bonuses as raw input strings; their average is added to the annual salary. */
+  bonuses: string[];
   terminationType: TerminationType;
   /** Per-regime days-per-year overrides as raw strings; blank means "use the law". */
   daysPerYear: DaysPerYearInputs;
@@ -53,6 +55,8 @@ export interface FieldErrors {
   startDate?: string;
   endDate?: string;
   salary?: string;
+  /** Per-bonus (by index) validation flags. */
+  bonuses?: Record<number, true>;
   /** Per-regime days-per-year override validation flags. */
   daysPerYear?: Partial<Record<AccrualRegime, true>>;
   /** Per-cap accumulated-days override validation flags. */
@@ -62,8 +66,12 @@ export interface FieldErrors {
 interface SeveranceFormProps {
   state: FormState;
   errors: FieldErrors;
-  /** Annual salary derived from the current inputs, or null if not yet valid. */
+  /** Base annual salary derived from the salary inputs, or null if not yet valid. */
   derivedAnnualSalary: number | null;
+  /** Average of the entered annual bonuses (0 when none), added to the annual salary. */
+  bonusAverage: number;
+  /** Annual salary used in the calculation (base + bonus average), or null if not valid. */
+  effectiveAnnualSalary: number | null;
   onChange: (patch: Partial<FormState>) => void;
 }
 
@@ -86,6 +94,8 @@ export function SeveranceForm({
   state,
   errors,
   derivedAnnualSalary,
+  bonusAverage,
+  effectiveAnnualSalary,
   onChange,
 }: SeveranceFormProps) {
   const { t } = useI18n();
@@ -121,6 +131,14 @@ export function SeveranceForm({
 
   const setDayCap = (cap: DayCap, value: string) =>
     onChange({ dayCap: { ...state.dayCap, [cap]: value } });
+
+  const addBonus = () => onChange({ bonuses: [...state.bonuses, ''] });
+
+  const setBonus = (index: number, value: string) =>
+    onChange({ bonuses: state.bonuses.map((b, i) => (i === index ? value : b)) });
+
+  const removeBonus = (index: number) =>
+    onChange({ bonuses: state.bonuses.filter((_, i) => i !== index) });
 
   return (
     <form className="space-y-6" noValidate onSubmit={(e) => e.preventDefault()}>
@@ -286,11 +304,90 @@ export function SeveranceForm({
           </p>
         )}
 
+        {/* Annual bonuses. The user can add as many as they received; their average is
+            added to the annual salary used in every calculation (result and IRPF). */}
+        <div className="mt-5 border-t border-ink-200 pt-4">
+          <span className="text-sm font-medium text-ink-700">{t.bonusLegend}</span>
+
+          {state.bonuses.length > 0 && (
+            <ul className="mt-2 space-y-2">
+              {state.bonuses.map((value, index) => {
+                const inputId = `bonus-${index}`;
+                const itemLabel = t.bonusItemLabel.replace('{n}', String(index + 1));
+                const hasError = Boolean(errors.bonuses?.[index]);
+                return (
+                  <li key={index} className="flex items-start gap-2">
+                    <div className="flex-1">
+                      <label className="sr-only" htmlFor={inputId}>
+                        {itemLabel}
+                      </label>
+                      <input
+                        id={inputId}
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="0.01"
+                        className={inputClass}
+                        placeholder={itemLabel}
+                        value={value}
+                        onChange={(e) => setBonus(index, e.target.value)}
+                        aria-invalid={hasError}
+                        aria-describedby={hasError ? `${inputId}-error` : undefined}
+                      />
+                      {hasError && (
+                        <p id={`${inputId}-error`} className="mt-1 text-sm text-red-600">
+                          {t.errorBonus}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeBonus(index)}
+                      aria-label={t.bonusRemoveLabel.replace('{n}', String(index + 1))}
+                      className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-700"
+                    >
+                      ×
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <button
+            type="button"
+            onClick={addBonus}
+            className="mt-2 inline-flex items-center gap-1 rounded-lg border border-dashed border-ink-300 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-50"
+          >
+            + {t.bonusAddButton}
+          </button>
+
+          <p className="mt-2 text-xs leading-relaxed text-ink-500">{t.bonusHint}</p>
+        </div>
+
         {state.salaryMode === 'monthly' && derivedAnnualSalary !== null && (
           <p className="mt-3 text-sm text-ink-600">
             {t.derivedAnnualLabel}:{' '}
             <span className="font-semibold text-ink-900">
               {formatEUR(derivedAnnualSalary)}
+            </span>
+          </p>
+        )}
+
+        {bonusAverage > 0 && (
+          <p className="mt-1 text-sm text-ink-600">
+            {t.bonusAverageLabel}:{' '}
+            <span className="font-semibold text-ink-900">
+              {formatEUR(bonusAverage)}
+            </span>
+          </p>
+        )}
+
+        {bonusAverage > 0 && effectiveAnnualSalary !== null && (
+          <p className="mt-1 text-sm text-ink-600">
+            {t.effectiveAnnualLabel}:{' '}
+            <span className="font-semibold text-ink-900">
+              {formatEUR(effectiveAnnualSalary)}
             </span>
           </p>
         )}
