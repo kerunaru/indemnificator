@@ -270,7 +270,7 @@ const es: Translation = {
     'Estimación orientativa. La indemnización legal está exenta hasta 180.000 €; solo tributa el exceso. El IRPF real depende de tus ingresos anuales totales y de tu comunidad autónoma — aquí se aplica la escala general estatal a la parte sujeta.',
 
   noteColectivo:
-    'En un ERE, los 20 días/año son el mínimo legal. Es habitual que el importe se mejore en el periodo de consultas; si tu acuerdo fija otra cuantía, indícala en «Días por año trabajado». A efectos de IRPF solo está exenta la parte correspondiente al mínimo legal (20 días/año); el exceso pactado tributa.',
+    'En un ERE, los 20 días/año son el mínimo legal. Es habitual que el importe se mejore en el periodo de consultas; si tu acuerdo fija otra cuantía, indícala en «Días por año trabajado». A efectos de IRPF está exenta la parte que no supere la indemnización por despido improcedente (33/45 días/año); el exceso pactado tributa, igual que cualquier cuantía por encima de 180.000 €.',
   noteDisciplinario:
     'Un despido disciplinario procedente no genera indemnización. Si posteriormente se declarara improcedente, se aplicaría el cálculo de 33/45 días por año.',
   noteFinContrato:
@@ -408,7 +408,7 @@ const en: Translation = {
     'Rough estimate. Statutory severance is exempt up to €180,000; only the excess is taxed. Actual IRPF depends on your total annual income and autonomous community — the general national scale is applied to the taxable part here.',
 
   noteColectivo:
-    'In an ERE, 20 days/year is the statutory minimum. The amount is often improved during the consultation period; if your agreement sets a different figure, enter it under “Days per year worked”. For IRPF, only the part matching the statutory minimum (20 days/year) is exempt; the negotiated excess is taxed.',
+    'In an ERE, 20 days/year is the statutory minimum. The amount is often improved during the consultation period; if your agreement sets a different figure, enter it under “Days per year worked”. For IRPF, the part up to the unfair-dismissal severance (33/45 days/year) is exempt; the negotiated excess is taxed, as is any amount above €180,000.',
   noteDisciplinario:
     'A justified disciplinary dismissal carries no severance. If it is later ruled unfair, the 33/45 days-per-year calculation would apply instead.',
   noteFinContrato:

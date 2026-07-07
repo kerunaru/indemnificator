@@ -223,18 +223,21 @@ export function useSeveranceCalculation(
     let tax: TaxBreakdown | null = null;
     if (result && start && end && effectiveAnnualSalary !== null) {
       const exemptionApplies = EXEMPTION_BY_TYPE[result.terminationType];
-      // Only the legally-obligatory severance is IRPF-exempt (Art. 7.e LIRPF). That
-      // reference is the same calculation run with the STATUTORY rates and caps (no
-      // overrides), so any amount paid above it — e.g. a rate negotiated in an ERE,
-      // entered as a days-per-year override — is taxable. Recomputing with the same
-      // dates/salary but no overrides yields that bound; with no overrides it simply
-      // equals the gross, leaving the exemption unaffected.
+      // The IRPF-exempt part is bounded by the severance that would be OBLIGATORY for an
+      // UNFAIR dismissal (Art. 7.e LIRPF). For despido improcedente that is its own
+      // statutory amount; for despido objetivo (art. 52.c) and colectivo/ERE the law
+      // explicitly caps the exemption at that same improcedente figure — NOT at their
+      // lower 20-days/year minimum. Anything above it is taxable: a negotiated ERE
+      // improvement, or simply the slice of a large improcedente award over €180,000.
+      // We obtain the bound by recomputing the IMPROCEDENTE severance for the same
+      // dates/salary with the statutory rates and caps (no overrides); computeIrpf then
+      // also applies the €180,000 ceiling on top.
       const exemptionCap = exemptionApplies
         ? calculateSeverance({
             startDate: start,
             endDate: end,
             grossAnnualSalary: effectiveAnnualSalary,
-            terminationType: result.terminationType,
+            terminationType: 'improcedente',
           }).amount
         : undefined;
       tax = computeIrpf(result.amount, {

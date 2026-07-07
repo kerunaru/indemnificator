@@ -8,9 +8,12 @@
  *    exempt from IRPF up to €180,000. Only the excess is taxable. This exemption
  *    applies to genuine dismissals (improcedente / objetivo / colectivo); the
  *    end-of-fixed-term indemnización does NOT qualify, so it is taxable from the first
- *    euro. Crucially, only the amount the law makes OBLIGATORY is exempt — anything paid
- *    above it (a rate set by agreement / pact, e.g. a negotiated ERE improvement) is
- *    taxable. That statutory bound is supplied via `exemptionCap`.
+ *    euro. Crucially, the exempt amount is bounded by the severance OBLIGATORY for an
+ *    UNFAIR dismissal: for improcedente that is its own statutory figure, and for
+ *    objetivo (art. 52.c) and colectivo/ERE the law caps the exemption at that same
+ *    improcedente figure too — so anything paid above it (a rate set by agreement /
+ *    pact, e.g. a negotiated ERE improvement) is taxable. That bound is supplied via
+ *    `exemptionCap`.
  * 2. IRREGULAR-INCOME REDUCTION (Art. 18.2 LIRPF): when the income was generated over
  *    more than two years, the taxable part gets a 30% reduction, applied to a base
  *    capped at €300,000. For severance there is an additional taper: the cap shrinks
@@ -86,11 +89,12 @@ export interface TaxOptions {
   /** Whether the €180,000 statutory exemption applies (genuine dismissals only). */
   exemptionApplies: boolean;
   /**
-   * Upper bound on the exempt amount imposed by the legally-obligatory severance
-   * (Art. 7.e LIRPF): only the statutory part is exempt, so any amount paid above it
-   * (e.g. a negotiated/overridden rate, typical of an ERE) is taxable. Defaults to
-   * `Infinity`, i.e. only the €180,000 ceiling applies. Ignored when
-   * `exemptionApplies` is false. Negative / non-finite values are treated as no bound.
+   * Upper bound on the exempt amount: the severance obligatory for an UNFAIR dismissal
+   * (Art. 7.e LIRPF). Only that part is exempt, so any amount paid above it (e.g. a
+   * negotiated/overridden rate, typical of an ERE) is taxable. The caller supplies the
+   * improcedente-equivalent figure here. Defaults to `Infinity`, i.e. only the €180,000
+   * ceiling applies. Ignored when `exemptionApplies` is false. Negative / non-finite
+   * values are treated as no bound.
    */
   exemptionCap?: number;
   /** Override the progressive scale (defaults to `DEFAULT_IRPF_BRACKETS`). */
@@ -154,12 +158,12 @@ export function computeIrpf(gross: number, options: TaxOptions): TaxBreakdown {
     : 0;
   const taxableBeforeReduction = Math.max(0, gross - exemptAmount);
 
-  // The income is eligible for the 30% reduction when it is taxable, the exemption
-  // regime applies (a genuine dismissal), and service exceeds two years.
+  // The income is eligible for the 30% reduction whenever it is taxable and was
+  // generated over more than two years of service (Art. 18.2). This is INDEPENDENT of
+  // the Art. 7.e exemption: an end-of-fixed-term indemnización is not exempt, yet the
+  // taxable amount still qualifies for the reduction when the contract exceeded two years.
   const reductionEligible =
-    taxableBeforeReduction > 0 &&
-    options.exemptionApplies &&
-    options.serviceYears > IRREGULAR_MIN_YEARS;
+    taxableBeforeReduction > 0 && options.serviceYears > IRREGULAR_MIN_YEARS;
 
   const irregularReduction = reductionEligible
     ? Math.min(taxableBeforeReduction, reductionBaseCap(taxableBeforeReduction)) *

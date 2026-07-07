@@ -66,7 +66,7 @@ describe('computeIrpf — exemption (Art. 7.e)', () => {
 
 describe('computeIrpf — statutory exemption cap (negotiated excess, e.g. ERE)', () => {
   it('exempts only up to the statutory bound and taxes the excess', () => {
-    // ERE paid 80 000 gross but the legal minimum (20 d/yr) is only 50 000.
+    // ERE paid 80 000 gross but the improcedente-equivalent bound is only 50 000.
     // Exempt = 50 000; taxable = 30 000. Service 10 yrs → 30% reduction → base 21 000.
     // IRPF(21 000) = 12 450×19% + (20 200−12 450)×24% + (21 000−20 200)×30%
     //             = 2 365.5 + 1 860 + 240 = 4 465.5
@@ -162,10 +162,23 @@ describe('computeIrpf — irregular-income reduction (Art. 18.2)', () => {
 });
 
 describe('computeIrpf — non-exempt income (e.g. end of fixed-term contract)', () => {
-  it('taxes the whole amount with no exemption and no irregular reduction', () => {
-    // Fin de contrato: exemptionApplies = false → taxable = full 5 000.
-    // No reduction even though service > 2 yrs. IRPF(5 000) = 5 000 × 19% = 950.
+  it('taxes the whole amount but still applies the 30% reduction when service > 2 yrs', () => {
+    // Fin de contrato: exemptionApplies = false → taxable = full 5 000. The Art. 18.2
+    // reduction is independent of the exemption, so service 3 yrs (> 2) still reduces
+    // the base: 5 000 × 0.7 = 3 500. IRPF(3 500) = 3 500 × 19% = 665.
     const r = computeIrpf(5_000, { serviceYears: 3, exemptionApplies: false });
+    expect(r.exemptAmount).toBe(0);
+    expect(r.taxableBeforeReduction).toBe(5_000);
+    expect(r.irregularReductionApplied).toBe(true);
+    expect(r.irregularReduction).toBeCloseTo(1_500, 6);
+    expect(r.taxableBase).toBeCloseTo(3_500, 6);
+    expect(r.tax).toBeCloseTo(665, 6);
+    expect(r.net).toBeCloseTo(4_335, 6);
+  });
+
+  it('applies no reduction when non-exempt income was generated in 2 years or less', () => {
+    // Fin de contrato with service exactly 2 yrs → no reduction. IRPF(5 000) = 950.
+    const r = computeIrpf(5_000, { serviceYears: 2, exemptionApplies: false });
     expect(r.exemptAmount).toBe(0);
     expect(r.taxableBeforeReduction).toBe(5_000);
     expect(r.irregularReductionApplied).toBe(false);

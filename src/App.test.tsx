@@ -113,7 +113,7 @@ describe('App (integration)', () => {
     expect(within(resultRegion).getAllByText(/ERE/).length).toBeGreaterThan(0);
   });
 
-  it('exempts only the statutory minimum of an ERE and taxes the negotiated excess', async () => {
+  it('exempts an ERE up to the improcedente amount and taxes the excess above it', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -129,11 +129,14 @@ describe('App (integration)', () => {
     await user.type(screen.getByLabelText(/Tope \(días\)/i), '500');
 
     const resultRegion = screen.getByRole('region', { name: /Resultado/i });
-    // Gross is 40 000 €, but only the 20-day statutory minimum (20 000 €) is exempt,
-    // so IRPF is withheld on the excess and the net is below the gross.
+    // Gross is 40 000 €. The exemption is bounded by the IMPROCEDENTE severance for the
+    // same period (the span crosses the 2012 reform → 45 d/yr before, 33 d/yr after,
+    // ≈ 35 536,69 €), not the 20-day ERE minimum. Only the ~4 463 € above the
+    // improcedente figure is taxed, so the net sits between the old (37 262,50 €) and
+    // the gross.
     expect(within(resultRegion).getAllByText('40.000,00 €').length).toBeGreaterThan(0);
-    expect(within(resultRegion).getByText(/20\.000,00\s*€/)).toBeInTheDocument();
-    expect(within(resultRegion).getByText('37.262,50 €')).toBeInTheDocument(); // net
+    expect(within(resultRegion).getByText(/35\.536,69\s*€/)).toBeInTheDocument(); // exempt
+    expect(within(resultRegion).getByText('39.406,38 €')).toBeInTheDocument(); // net
   });
 
   it('adds the average of the entered bonuses to the annual salary', async () => {
