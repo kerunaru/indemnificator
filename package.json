@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "release": "tsc -b && vite build --mode singlefile --outDir release --emptyOutDir && rm -f release/favicon.svg",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
@@ -29,6 +30,7 @@
     "tailwindcss": "^4.3.1",
     "typescript": "~6.0.2",
     "vite": "^8.1.0",
+    "vite-plugin-singlefile": "^2.3.3",
     "vitest": "^4.1.9"
   }
 }
